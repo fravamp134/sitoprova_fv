@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThinkOfOne</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="particles" id="particles"></div>
+        <div class="loader-content">
+            <div class="logo-animation">
+                <i class="fa-solid fa-brain brain-icon"></i>
+                <div class="pulse-ring"></div>
+            </div>
+            <h1 class="hero-title-load">ThinkOfOne</h1>
+            <p class="typing-text" id="loading-text">Analisi rete neurale in corso...</p>
+            
+            <div class="progress-wrapper">
+                <div class="progress-info">
+                    <span id="progress-percentage">0%</span>
+                </div>
+                <div class="progress-container" id="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                    <div class="progress-glow"></div>
+                </div>
+            </div>
+
+            <p class="instruction">Muovi il mouse e cattura le particelle per accelerare</p>
+            <div id="loader-playground" class="loader-playground"></div>
+            
+            <div class="system-status">
+                <div class="status-item"><span class="dot"></span> Server: Online</div>
+                <div class="status-item"><span class="dot"></span> Database: Connected</div>
+            </div>
+
+            <div class="credits">
+                <p>Developed by</p>
+                <div class="dev-names">
+                    <span>Rossi Samuele</span>
+                    <span class="separator">•</span>
+                    <span>Vampirelli Francesco</span>
+                    <span class="separator">•</span>
+                    <span>Stojcheva Roberta</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content (Hidden initially) -->
+    <div id="main-content" style="display: none;">
+        
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <img src="logo.png" alt="Logo ThinkOfOne" id="brand-logo" class="brand-logo" />
+                <i class="fa-solid fa-brain"></i> ThinkOfOne
+            </div>
+            
+            <nav class="top-nav">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#game" class="nav-link">Gioca</a>
+                <a href="#leaderboard" class="nav-link">Classifica</a>
+                <a href="#about" class="nav-link">Chi Siamo</a>
+            </nav>
+
+            <div class="header-actions">
+                <button id="auth-btn" class="btn-primary">Accedi / Registrati</button>
+                <div class="menu-trigger" id="menu-trigger">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dropdown Menu -->
+        <div class="dropdown-menu" id="dropdown-menu">
+            <ul>
+                <li><a href="#profile"><i class="fa-solid fa-user"></i> Area Personale</a></li>
+                <li><a href="#" id="settings-btn"><i class="fa-solid fa-gear"></i> Impostazioni</a></li>
+                <li><a href="#" id="cookie-menu-btn"><i class="fa-solid fa-cookie-bite"></i> Cookies</a></li>
+                <li class="divider"></li>
+                <li><a href="#" id="logout-btn" style="color: #ff4d4d;"><i class="fa-solid fa-right-from-bracket"></i> Esci</a></li>
+            </ul>
+        </div>
+
+        <!-- Hero Section -->
+        <section id="home" class="hero">
+            <div class="hero-content">
+                <h2>Benvenuto su <span class="text-highlight">ThinkOfOne</span></h2>
+                <p id="hero-subtitle">Scegli un personaggio tra quelli proposti e noi lo indovineremo tramite una serie di domande.</p>
+                <div class="hero-buttons">
+                    <button class="btn-large pulse-btn">Inizia a Giocare</button>
+                    <button class="btn-secondary">Scopri di più</button>
+                </div>
+            </div>
+            <div class="hero-decoration">
+                <div class="circle-1"></div>
+                <div class="circle-2"></div>
+            </div>
+        </section>
+
+        <!-- Game Intro Section -->
+        <section id="game" class="game-intro">
+            <div class="container game-container">
+                <div class="play-card">
+                    <div class="play-figure">
+                        <span class="play-badge">Gioca</span>
+                        <div class="ring ring-1"></div>
+                        <div class="ring ring-2"></div>
+                        <div class="ring ring-3"></div>
+                        <div class="icon-wrap">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </div>
+                    </div>
+                    <button class="btn-primary play-btn">Gioca Ora</button>
+                </div>
+                <div class="catalog-card">
+                    <div class="play-figure">
+                        <span class="play-badge">Catalogo</span>
+                        <div class="ring ring-1"></div>
+                        <div class="ring ring-2"></div>
+                        <div class="ring ring-3"></div>
+                        <div class="icon-wrap">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+                    <button class="btn-primary catalog-btn">I Nostri Personaggi</button>
+                    <div class="catalog-info">
+                        <span class="stat-pill">50+</span>
+                        <span class="info-text">Personaggi STEM</span>
+                    </div>
+                    <p class="catalog-tagline">Possiamo indovinare fino a <strong>50 personaggi STEM</strong>.</p>
+                </div>
+                <div class="gallery-card">
+                    <div class="play-figure">
+                        <span class="play-badge">Galleria</span>
+                        <div class="ring ring-1"></div>
+                        <div class="ring ring-2"></div>
+                        <div class="ring ring-3"></div>
+                        <div class="icon-wrap">
+                            <i class="fa-solid fa-images"></i>
+                        </div>
+                    </div>
+                    <button class="btn-primary gallery-btn">Galleria Immagini</button>
+                </div>
+                
+                <div class="game-description reveal">
+                    <h2 class="section-title" style="text-align: left; margin-bottom: 1.5rem;">
+                        Indovina <span class="text-highlight">Chi?</span>
+                    </h2>
+                    <p class="lead-text">
+                        Puoi scegliere tra <strong>50 personaggi diversi STEM</strong>.
+                    </p>
+                    <p class="desc-text">
+                        Con una serie di domande formulate dal programma, indoviniamo chi hai scelto.
+                    </p>
+                    <div class="game-stats">
+                        <div class="stat-item">
+                            <span class="stat-num">50+</span>
+                            <span class="stat-label">Personaggi</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-num">98%</span>
+                            <span class="stat-label">Precisione</span>
+                        </div>
+                    </div>
+                    <button class="btn-primary" style="margin-top: 2rem;">Gioca Ora</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section rimossa su richiesta -->
+        <section id="learn" class="learn-section">
+            <div class="container">
+                <h2 class="section-title reveal">Scopri di più</h2>
+                <div class="learn-panel reveal">
+                    <div class="learn-figures">
+                        <div class="figure"><i class="fa-solid fa-code"></i></div>
+                        <div class="figure"><i class="fa-solid fa-diagram-project"></i></div>
+                        <div class="figure"><i class="fa-solid fa-gears"></i></div>
+                    </div>
+                    <div class="learn-content">
+                        <p>Durante le sessioni di e-learning abbiamo appreso le nozioni base di JavaScript, come variabili, cicli, condizionali, funzioni e strutture dati, strumenti essenziali per scrivere programmi interattivi. Abbiamo inoltre sviluppato strategie risolutive per affrontare problemi complessi, imparando a scomporli in parti più semplici e a pianificare passo passo le soluzioni. Per rappresentare chiaramente il flusso logico dei programmi, abbiamo utilizzato flow chart e pseudocodifica: i flow chart mostrano graficamente le fasi di un algoritmo, mentre la pseudocodifica descrive le azioni del programma in modo chiaro e organizzato prima della scrittura del codice. Queste conoscenze ci permettono di progettare e realizzare un programma in grado di indovinare personaggi famosi dell’ambito STEAM, combinando logica e programmazione. STEAM indica cinque ambiti di studio e conoscenza: S-Scienze T-Technology E-Engineering A-Arts M-Mathematics</p>
+                        <div class="learn-highlights">
+                            <span class="chip">Variabili</span>
+                            <span class="chip">Cicli</span>
+                            <span class="chip">Condizionali</span>
+                            <span class="chip">Funzioni</span>
+                            <span class="chip">Strutture dati</span>
+                            <span class="chip">Flow chart</span>
+                            <span class="chip">Pseudocodifica</span>
+                            <span class="chip">Problem solving</span>
+                        </div>
+                        <div class="steam-badges">
+                            <div class="steam-badge s">S Scienze</div>
+                            <div class="steam-badge t">T Technology</div>
+                            <div class="steam-badge e">E Engineering</div>
+                            <div class="steam-badge a">A Arts</div>
+                            <div class="steam-badge m">M Mathematics</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <i class="fa-solid fa-brain"></i> ThinkOfOne
+                </div>
+                <div class="footer-links">
+                    <a href="#terms">Termini di Servizio</a>
+                    <a href="#contact">Contatti</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 ThinkOfOne. All rights reserved.</p>
+            </div>
+        </footer>
+
+        <!-- Auth Modal -->
+        <div id="auth-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                <div class="auth-tabs">
+                    <button class="tab-btn active" data-tab="login">Login</button>
+                    <button class="tab-btn" data-tab="register">Registrazione</button>
+                </div>
+                
+                <form id="login-form" class="auth-form active">
+                    <h3>Bentornato!</h3>
+                    <div class="input-group">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" placeholder="Email" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" placeholder="Password" required>
+                    </div>
+                    <div class="login-playground" id="login-playground"></div>
+                    <div class="login-score" id="login-score">Bonus 0</div>
+                    <button type="submit" class="btn-submit">Accedi</button>
+                </form>
+
+                <form id="register-form" class="auth-form">
+                    <h3>Crea un account</h3>
+                    <div class="input-group">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" placeholder="Nome Utente" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" placeholder="Email" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Registrati</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal">
+            <div class="modal-content settings-content">
+                <span class="close-modal" id="close-settings">&times;</span>
+                <h2><i class="fa-solid fa-sliders"></i> Impostazioni</h2>
+                
+                <div class="setting-group">
+                    <div class="setting-header">
+                        <label><i class="fa-solid fa-sun"></i> Luminosità</label>
+                        <span id="brightness-val">100%</span>
+                    </div>
+                    <input type="range" id="brightness-range" min="30" max="100" value="100">
+                </div>
+                
+                <div class="setting-group">
+                    <div class="setting-header">
+                        <label><i class="fa-solid fa-text-height"></i> Grandezza Testo</label>
+                        <span id="fontsize-val">Normale</span>
+                    </div>
+                    <input type="range" id="fontsize-range" min="14" max="22" value="16" step="1">
+                </div>
+                
+                <div class="setting-group row">
+                    <label><i class="fa-solid fa-moon"></i> Tema Scuro</label>
+                    <label class="switch">
+                        <input type="checkbox" id="theme-toggle" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                
+                <button class="btn-secondary full-width" id="reset-settings">Ripristina Default</button>
+            </div>
+        </div>
+
+    </div>
+
+        <!-- Rules Modal -->
+        <div id="rules-modal" class="modal">
+            <div class="modal-content rules-content">
+                <span class="close-modal" id="close-rules">&times;</span>
+                <div class="rules-header">
+                    <i class="fa-solid fa-scroll"></i>
+                    <h2>Regole del Gioco</h2>
+                </div>
+                <ul class="rules-list">
+                    <li>Scegli un personaggio tra le personalità STEM.</li>
+                    <li>Rispondi alle domande con sincerità e coerenza.</li>
+                    <li>Non cambiare personaggio durante la partita.</li>
+                    <li>Puoi saltare una domanda se non sai la risposta.</li>
+                    <li>Alla fine, il sistema proverà a indovinare la tua scelta.</li>
+                </ul>
+                <div class="rules-actions">
+                    <button class="btn-secondary" id="rules-cancel">Annulla</button>
+                    <button class="btn-primary" id="rules-start">Inizia</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="catalog-modal" class="modal">
+            <div class="modal-content catalog-content">
+                <span class="close-modal" id="close-catalog">&times;</span>
+                <div class="rules-header">
+                    <i class="fa-solid fa-users"></i>
+                    <h2>I Nostri Personaggi</h2>
+                </div>
+                <div class="catalog-header">
+                    <button class="seg-btn active" data-gender="uomini">🧑‍🔬 UOMINI</button>
+                    <button class="seg-btn" data-gender="donne">👩‍🔬 DONNE</button>
+                </div>
+                <div class="catalog-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="catalog-search" placeholder="Cerca personaggio">
+                </div>
+                <div id="characters-list" class="characters-list"></div>
+            </div>
+        </div>
+
+        <div id="character-modal" class="modal">
+            <div class="modal-content character-content">
+                <span class="close-modal" id="close-character">&times;</span>
+                <h2 id="char-name"></h2>
+                <p id="char-desc" class="char-desc"></p>
+            </div>
+        </div>
+
+        <div id="gallery-modal" class="modal">
+            <div class="modal-content gallery-content">
+                <span class="close-modal" id="close-gallery">&times;</span>
+                <div class="rules-header">
+                    <i class="fa-solid fa-images"></i>
+                    <h2>Galleria Immagini</h2>
+                </div>
+                        <div id="gallery-list" class="characters-list gallery-list"></div>
+            </div>
+        </div>
+        <div id="lightbox-overlay" class="lightbox-overlay">
+            <button class="lb-nav lb-prev" id="lb-prev"><i class="fa-solid fa-chevron-left"></i></button>
+            <img id="lightbox-image" src="" alt="Immagine">
+            <button class="lb-nav lb-next" id="lb-next"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+
+
+        <div id="game-loader" class="game-loader">
+            <div class="tech-loader-wrapper">
+                <button class="close-game" id="close-game"><i class="fa-solid fa-xmark"></i></button>
+                
+                <div class="hologram-container">
+                    <div class="neural-brain">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <div class="holo-ring r1"></div>
+                    <div class="holo-ring r2"></div>
+                    <div class="holo-ring r3"></div>
+                    <div class="scanning-beam"></div>
+                </div>
+
+                <div class="loader-text-group">
+                    <h2 class="cyber-glitch" data-text="SYSTEM SYNC">SYSTEM SYNC</h2>
+                    <div class="typing-status" id="loader-msg">Inizializzazione...</div>
+                </div>
+
+                <div class="cyber-loader-track">
+                    <div class="cyber-loader-fill" id="game-meter"></div>
+                    <div class="cyber-loader-particles"></div>
+                </div>
+
+                <div class="terminal-logs" id="terminal-logs"></div>
+            </div>
+            
+            <div class="matrix-bg"></div>
+        </div>
+
+    <!-- Cookie Banner -->
+    <div id="cookie-banner">
+        <div class="cookie-content">
+            <h3><i class="fa-solid fa-cookie-bite"></i> Utilizzo dei Cookie</h3>
+                <p>Utilizziamo i cookie per migliorare la tua esperienza. Puoi gestire le tue preferenze in qualsiasi momento.</p>
+            <div class="cookie-actions">
+                <button class="btn-cookie btn-reject" id="cookie-reject">Rifiuta</button>
+                <button class="btn-cookie btn-accept" id="cookie-accept">Accetta</button>
+            </div>
+        </div>
+    </div>
+    <div id="cursor-aura"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
