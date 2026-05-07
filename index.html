@@ -67,12 +67,11 @@
             <nav class="top-nav">
                 <a href="#home" class="nav-link active">Home</a>
                 <a href="#game" class="nav-link">Gioca</a>
-                <a href="#leaderboard" class="nav-link">Classifica</a>
+                <a href="#leaderboard" class="nav-link">Punteggio</a>
                 <a href="#about" class="nav-link">Chi Siamo</a>
             </nav>
 
             <div class="header-actions">
-                <button id="auth-btn" class="btn-primary">Accedi / Registrati</button>
                 <div class="menu-trigger" id="menu-trigger">
                     <i class="fa-solid fa-bars"></i>
                 </div>
@@ -82,13 +81,16 @@
         <!-- Dropdown Menu -->
         <div class="dropdown-menu" id="dropdown-menu">
             <ul>
-                <li><a href="#profile"><i class="fa-solid fa-user"></i> Area Personale</a></li>
+                <li class="menu-nav"><a href="#home"><i class="fa-solid fa-house"></i> Home</a></li>
+                <li class="menu-nav"><a href="#game"><i class="fa-solid fa-gamepad"></i> Gioca</a></li>
+                <li class="menu-nav"><a href="#leaderboard"><i class="fa-solid fa-star"></i> Punteggio</a></li>
+                <li class="menu-nav"><a href="#about"><i class="fa-solid fa-circle-info"></i> Chi Siamo</a></li>
+                <li class="divider menu-nav"></li>
                 <li><a href="#" id="settings-btn"><i class="fa-solid fa-gear"></i> Impostazioni</a></li>
                 <li><a href="#" id="cookie-menu-btn"><i class="fa-solid fa-cookie-bite"></i> Cookies</a></li>
-                <li class="divider"></li>
-                <li><a href="#" id="logout-btn" style="color: #ff4d4d;"><i class="fa-solid fa-right-from-bracket"></i> Esci</a></li>
             </ul>
         </div>
+        <div class="menu-backdrop" id="menu-backdrop"></div>
 
         <!-- Hero Section -->
         <section id="home" class="hero">
@@ -210,6 +212,53 @@
             </div>
         </section>
 
+        <section id="leaderboard" class="leaderboard-section">
+            <div class="container">
+                <h2 class="section-title reveal">Punteggio Personale</h2>
+                <div class="features-grid">
+                    <div class="feature-card reveal score-card">
+                        <i class="fa-solid fa-star"></i>
+                        <h3>Punteggio</h3>
+                        <p class="score-big"><strong id="personal-score">0</strong> pt</p>
+                    </div>
+                    <div class="feature-card reveal score-card">
+                        <i class="fa-solid fa-gamepad"></i>
+                        <h3>Partite Giocate</h3>
+                        <p class="score-big"><strong id="games-played">0</strong></p>
+                    </div>
+                    <div class="feature-card reveal score-card">
+                        <i class="fa-solid fa-bolt"></i>
+                        <h3>Miglior Punteggio</h3>
+                        <p class="score-big"><strong id="best-score">0</strong> pt</p>
+                    </div>
+                </div>
+                <p class="section-note reveal">Il punteggio si aggiorna automaticamente ogni volta che completi una partita.</p>
+            </div>
+        </section>
+
+        <section id="about" class="about-section">
+            <div class="container">
+                <h2 class="section-title reveal">Chi Siamo</h2>
+                <div class="features-grid about-grid">
+                    <div class="feature-card reveal about-card">
+                        <i class="fa-solid fa-people-group"></i>
+                        <h3>Team</h3>
+                        <p>Un progetto scolastico pensato per imparare programmazione e logica, con un’estetica moderna.</p>
+                    </div>
+                    <div class="feature-card reveal about-card">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <h3>Idea</h3>
+                        <p>Tu scegli un personaggio STEM e il sistema prova a indovinarlo con domande mirate.</p>
+                    </div>
+                    <div class="feature-card reveal about-card">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <h3>Trasparenza</h3>
+                        <p>Nessun dato sensibile salvato in locale: la parte “account” è solo grafica finché non aggiungiamo il backend.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- Footer -->
         <footer>
             <div class="footer-content">
@@ -225,49 +274,6 @@
                 <p>&copy; 2026 ThinkOfOne. All rights reserved.</p>
             </div>
         </footer>
-
-        <!-- Auth Modal -->
-        <div id="auth-modal" class="modal">
-            <div class="modal-content">
-                <span class="close-modal">&times;</span>
-                <div class="auth-tabs">
-                    <button class="tab-btn active" data-tab="login">Login</button>
-                    <button class="tab-btn" data-tab="register">Registrazione</button>
-                </div>
-                
-                <form id="login-form" class="auth-form active">
-                    <h3>Bentornato!</h3>
-                    <div class="input-group">
-                        <i class="fa-solid fa-envelope"></i>
-                        <input type="email" placeholder="Email" required>
-                    </div>
-                    <div class="input-group">
-                        <i class="fa-solid fa-lock"></i>
-                        <input type="password" placeholder="Password" required>
-                    </div>
-                    <div class="login-playground" id="login-playground"></div>
-                    <div class="login-score" id="login-score">Bonus 0</div>
-                    <button type="submit" class="btn-submit">Accedi</button>
-                </form>
-
-                <form id="register-form" class="auth-form">
-                    <h3>Crea un account</h3>
-                    <div class="input-group">
-                        <i class="fa-solid fa-user"></i>
-                        <input type="text" placeholder="Nome Utente" required>
-                    </div>
-                    <div class="input-group">
-                        <i class="fa-solid fa-envelope"></i>
-                        <input type="email" placeholder="Email" required>
-                    </div>
-                    <div class="input-group">
-                        <i class="fa-solid fa-lock"></i>
-                        <input type="password" placeholder="Password" required>
-                    </div>
-                    <button type="submit" class="btn-submit">Registrati</button>
-                </form>
-            </div>
-        </div>
 
         <!-- Settings Modal -->
         <div id="settings-modal" class="modal">
@@ -349,7 +355,16 @@
         <div id="character-modal" class="modal">
             <div class="modal-content character-content">
                 <span class="close-modal" id="close-character">&times;</span>
-                <h2 id="char-name"></h2>
+                <div class="character-header">
+                    <div class="character-media">
+                        <div class="character-fallback" id="char-fallback"></div>
+                        <img id="char-image" class="character-image" alt="Foto personaggio" />
+                    </div>
+                    <div class="character-title">
+                        <h2 id="char-name"></h2>
+                        <div class="character-sub" id="char-sub"></div>
+                    </div>
+                </div>
                 <p id="char-desc" class="char-desc"></p>
             </div>
         </div>
@@ -368,6 +383,7 @@
             <button class="lb-nav lb-prev" id="lb-prev"><i class="fa-solid fa-chevron-left"></i></button>
             <img id="lightbox-image" src="" alt="Immagine">
             <button class="lb-nav lb-next" id="lb-next"><i class="fa-solid fa-chevron-right"></i></button>
+            <div class="lb-caption" id="lb-caption"></div>
         </div>
 
 
@@ -401,6 +417,63 @@
             <div class="matrix-bg"></div>
         </div>
 
+        <div id="guess-modal" class="modal">
+            <div class="modal-content game-content">
+                <span class="close-modal" id="close-guess">&times;</span>
+                <div class="game-top">
+                    <div class="game-meta">
+                        <span class="game-step" id="game-step">Domanda 1</span>
+                        <span class="game-divider">•</span>
+                        <span class="game-path" id="game-path">Inizio</span>
+                    </div>
+                    <div class="game-side">
+                        <div class="confidence">
+                            <div class="confidence-row">
+                                <span class="confidence-label" id="confidence-label">Affidabilità 0%</span>
+                                <span class="confidence-chip" id="confidence-chip">SYNC</span>
+                            </div>
+                            <div class="confidence-track" aria-hidden="true">
+                                <div class="confidence-bar" id="confidence-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="game-mood" aria-hidden="true">
+                    <div class="mood-chip" id="mood-chip">
+                        <i class="fa-solid fa-face-meh" id="mood-icon"></i>
+                    </div>
+                </div>
+
+                <h2 id="game-question" class="game-question">Domanda</h2>
+                <div id="game-taunt" class="game-taunt"></div>
+                <div class="game-hint" id="game-hint">Tasti: Y = Sì • N = No • Backspace = Indietro</div>
+
+                <div class="game-answers" id="game-answers">
+                    <button class="btn-answer btn-yes" id="answer-yes">Sì</button>
+                    <button class="btn-answer btn-no" id="answer-no">No</button>
+                </div>
+
+                <div id="game-result" class="game-result" style="display: none;">
+                    <div class="result-card">
+                        <div class="result-media">
+                            <div class="result-fallback" id="result-fallback"></div>
+                            <img id="result-image" class="result-image" alt="Foto personaggio" />
+                        </div>
+                        <div class="result-info">
+                            <button id="result-name" class="result-name" type="button"></button>
+                            <p id="result-desc"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="game-actions">
+                    <button class="btn-secondary" id="game-back">Indietro</button>
+                    <button class="btn-secondary" id="game-restart">Ricomincia</button>
+                </div>
+            </div>
+        </div>
+
     <!-- Cookie Banner -->
     <div id="cookie-banner">
         <div class="cookie-content">
@@ -412,6 +485,9 @@
             </div>
         </div>
     </div>
+    <button id="back-to-top" class="back-to-top" aria-label="Torna su">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
     <div id="cursor-aura"></div>
 
     <script src="script.js"></script>

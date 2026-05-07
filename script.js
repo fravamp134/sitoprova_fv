@@ -173,153 +173,67 @@ document.addEventListener('DOMContentLoaded', () => {
     /* --- Dropdown Menu Logic --- */
     const menuTrigger = document.getElementById('menu-trigger');
     const dropdownMenu = document.getElementById('dropdown-menu');
+    const menuBackdrop = document.getElementById('menu-backdrop');
 
-    menuTrigger.addEventListener('click', (e) => {
-        e.stopPropagation(); // Prevent event bubbling
-        dropdownMenu.classList.toggle('active');
-    });
+    const openMenu = () => {
+        if (!dropdownMenu) return;
+        dropdownMenu.classList.add('active');
+        if (menuBackdrop) menuBackdrop.classList.add('active');
+        if (menuTrigger) menuTrigger.setAttribute('aria-expanded', 'true');
+    };
+    const closeMenu = () => {
+        if (!dropdownMenu) return;
+        dropdownMenu.classList.remove('active');
+        if (menuBackdrop) menuBackdrop.classList.remove('active');
+        if (menuTrigger) menuTrigger.setAttribute('aria-expanded', 'false');
+    };
+    const toggleMenu = () => {
+        if (!dropdownMenu) return;
+        if (dropdownMenu.classList.contains('active')) closeMenu();
+        else openMenu();
+    };
+
+    if (menuTrigger) {
+        menuTrigger.setAttribute('role', 'button');
+        menuTrigger.setAttribute('tabindex', '0');
+        menuTrigger.setAttribute('aria-expanded', 'false');
+        menuTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleMenu();
+        });
+        menuTrigger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleMenu();
+            }
+        });
+    }
 
     // Close dropdown when clicking outside
     document.addEventListener('click', (e) => {
-        if (!dropdownMenu.contains(e.target) && !menuTrigger.contains(e.target)) {
-            dropdownMenu.classList.remove('active');
-        }
+        if (!dropdownMenu || !menuTrigger) return;
+        if (!dropdownMenu.contains(e.target) && !menuTrigger.contains(e.target)) closeMenu();
     });
-
-
-    /* --- Auth Modal Logic --- */
-    const authBtn = document.getElementById('auth-btn');
-    const authModal = document.getElementById('auth-modal');
-    const closeModal = document.querySelector('.close-modal');
-    const tabBtns = document.querySelectorAll('.tab-btn');
-    const authForms = document.querySelectorAll('.auth-form');
-
-    authBtn.addEventListener('click', () => {
-        authModal.style.display = 'flex';
+    if (menuBackdrop) {
+        menuBackdrop.addEventListener('click', () => closeMenu());
+    }
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMenu();
     });
-
-    closeModal.addEventListener('click', () => {
-        authModal.style.display = 'none';
-    });
-
-    window.addEventListener('click', (e) => {
-        if (e.target === authModal) {
-            authModal.style.display = 'none';
-        }
-    });
-
-    // Switch Login/Register Tabs
-    tabBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            // Remove active class from all buttons
-            tabBtns.forEach(b => b.classList.remove('active'));
-            // Add active class to clicked button
-            btn.classList.add('active');
-
-            const tabId = btn.getAttribute('data-tab');
-
-            // Hide all forms
-            authForms.forEach(form => form.classList.remove('active'));
-            // Show target form
-            if (tabId === 'login') {
-                document.getElementById('login-form').classList.add('active');
-            } else {
-                document.getElementById('register-form').classList.add('active');
-            }
-        });
-    });
-
-    // Form Submission (Prevent default for demo)
-    document.querySelectorAll('form').forEach(form => {
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            alert('Funzionalità di backend non implementata in questa demo.');
-            authModal.style.display = 'none';
-        });
-    });
-
-    let loginGameStarted = false;
-    let loginGameRaf = null;
-    let loginTarget = null;
-    let loginScore = 0;
-    let vx = 0, vy = 0;
-    function initLoginGame() {
-        if (loginGameStarted) return;
-        const container = document.getElementById('login-playground');
-        const scoreEl = document.getElementById('login-score');
-        if (!container || !scoreEl) return;
-        loginGameStarted = true;
-        container.innerHTML = '';
-        loginTarget = document.createElement('div');
-        loginTarget.className = 'mini-target';
-        container.appendChild(loginTarget);
-        const rect = () => container.getBoundingClientRect();
-        const place = () => {
-            const r = rect();
-            const x = Math.random() * (r.width - 26);
-            const y = Math.random() * (r.height - 26);
-            loginTarget.style.left = x + 'px';
-            loginTarget.style.top = y + 'px';
-        };
-        place();
-        vx = (Math.random() * 2 - 1) * 1.2;
-        vy = (Math.random() * 2 - 1) * 1.2;
-        function loop() {
-            const r = rect();
-            let x = parseFloat(loginTarget.style.left);
-            let y = parseFloat(loginTarget.style.top);
-            x += vx;
-            y += vy;
-            if (x <= 0 || x >= r.width - 26) vx = -vx;
-            if (y <= 0 || y >= r.height - 26) vy = -vy;
-            loginTarget.style.left = Math.max(0, Math.min(r.width - 26, x)) + 'px';
-            loginTarget.style.top = Math.max(0, Math.min(r.height - 26, y)) + 'px';
-            loginGameRaf = requestAnimationFrame(loop);
-        }
-        loop();
-        container.addEventListener('mousemove', e => {
-            const r = rect();
-            const cx = e.clientX - r.left;
-            const cy = e.clientY - r.top;
-            const tx = parseFloat(loginTarget.style.left) + 13;
-            const ty = parseFloat(loginTarget.style.top) + 13;
-            const dx = tx - cx;
-            const dy = ty - cy;
-            const d = Math.hypot(dx, dy);
-            if (d < 40) {
-                vx += (dx / d) * 0.2;
-                vy += (dy / d) * 0.2;
-                vx = Math.max(-1.8, Math.min(1.8, vx));
-                vy = Math.max(-1.8, Math.min(1.8, vy));
-            }
-        });
-        loginTarget.addEventListener('click', e => {
-            loginScore += 1;
-            scoreEl.textContent = 'Bonus ' + loginScore;
-            for (let i = 0; i < 6; i++) {
-                const s = document.createElement('div');
-                s.className = 'spark';
-                s.style.left = e.offsetX + 'px';
-                s.style.top = e.offsetY + 'px';
-                container.appendChild(s);
-                setTimeout(() => s.remove(), 600);
-            }
-            place();
+    if (dropdownMenu) {
+        dropdownMenu.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', (e) => {
+                const href = a.getAttribute('href');
+                if (!href) return;
+                e.preventDefault();
+                const id = href.slice(1);
+                const target = document.getElementById(id);
+                closeMenu();
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
         });
     }
-    authBtn.addEventListener('click', () => {
-        setTimeout(initLoginGame, 50);
-    });
-    closeModal.addEventListener('click', () => {
-        if (loginGameRaf) cancelAnimationFrame(loginGameRaf);
-        loginGameStarted = false;
-    });
-    window.addEventListener('click', (e) => {
-        if (e.target === authModal) {
-            if (loginGameRaf) cancelAnimationFrame(loginGameRaf);
-            loginGameStarted = false;
-        }
-    });
+
 
     /* --- Settings Modal Logic --- */
     const settingsBtn = document.getElementById('settings-btn');
@@ -330,7 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
         settingsBtn.addEventListener('click', (e) => {
             e.preventDefault();
             settingsModal.style.display = 'flex';
-            dropdownMenu.classList.remove('active');
+            closeMenu();
         });
 
         closeSettings.addEventListener('click', () => {
@@ -428,7 +342,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cookieMenuBtn.addEventListener('click', (e) => {
             e.preventDefault();
             showCookieBanner();
-            if (dropdownMenu) dropdownMenu.classList.remove('active');
+            closeMenu();
         });
     }
 
@@ -451,6 +365,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const revealSelectors = [
         '.hero-content',
         '.section-title',
+        '.section-note',
         '.feature-card',
         '.footer-content',
         '.social-links a',
@@ -467,6 +382,58 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }, { threshold: 0.15 });
     revealElems.forEach(el => io.observe(el));
+
+    const headerEl = document.querySelector('header');
+    const backToTop = document.getElementById('back-to-top');
+    if (headerEl || backToTop) {
+        let ticking = false;
+        const update = () => {
+            const y = window.scrollY || 0;
+            if (headerEl) headerEl.classList.toggle('scrolled', y > 10);
+            if (backToTop) backToTop.classList.toggle('show', y > 650);
+        };
+        update();
+        window.addEventListener('scroll', () => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(() => {
+                update();
+                ticking = false;
+            });
+        }, { passive: true });
+    }
+
+    if (backToTop) {
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    const navLinks = Array.from(document.querySelectorAll('.top-nav a.nav-link[href^="#"]'));
+    const navTargets = navLinks
+        .map(link => {
+            const id = link.getAttribute('href')?.slice(1);
+            if (!id) return null;
+            const section = document.getElementById(id);
+            if (!section) return null;
+            return { link, section, id };
+        })
+        .filter(Boolean);
+
+    if (navTargets.length) {
+        const setActive = (id) => {
+            navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === `#${id}`));
+        };
+
+        const navIo = new IntersectionObserver((entries) => {
+            const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+            const top = visible[0];
+            if (!top) return;
+            setActive(top.target.id);
+        }, { threshold: [0.25, 0.45, 0.6], rootMargin: '-35% 0px -55% 0px' });
+
+        navTargets.forEach(({ section }) => navIo.observe(section));
+    }
 
     document.querySelectorAll('.btn-primary, .btn-secondary, .btn-large, .btn-submit').forEach(btn => {
         btn.addEventListener('pointerdown', e => {
@@ -595,7 +562,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const gameLoader = document.getElementById('game-loader');
     const gameMeter = document.getElementById('game-meter');
     const closeGameBtn = document.getElementById('close-game');
-    function startGameLoading() {
+    function startGameLoading(onDone) {
         if (!gameLoader || !gameMeter) return;
         gameLoader.style.display = 'flex';
         gameLoader.classList.add('active');
@@ -610,6 +577,13 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 gameLoader.classList.add('done');
                 if (flashTimer) clearInterval(flashTimer);
+                setTimeout(() => {
+                    gameLoader.style.display = 'none';
+                    gameLoader.classList.remove('done');
+                    gameLoader.classList.remove('active');
+                    gameMeter.style.width = '0%';
+                    if (typeof onDone === 'function') onDone();
+                }, 450);
             }
         };
         tick();
@@ -630,7 +604,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (rulesStart) rulesStart.addEventListener('click', () => {
         closeRulesModal();
-        startGameLoading();
+        startGameLoading(() => openGuessModal());
     });
     window.addEventListener('click', (e) => {
         if (e.target === rulesModal) closeRulesModal();
@@ -642,6 +616,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeCharacter = document.getElementById('close-character');
     const charNameEl = document.getElementById('char-name');
     const charDescEl = document.getElementById('char-desc');
+    const charImgEl = document.getElementById('char-image');
+    const charFallbackEl = document.getElementById('char-fallback');
+    const charSubEl = document.getElementById('char-sub');
     const catalogBtn = document.querySelector('.catalog-btn');
     const listEl = catalogModal ? catalogModal.querySelector('#characters-list') : null;
     const segBtns = catalogModal ? catalogModal.querySelectorAll('.seg-btn') : [];
@@ -655,7 +632,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { name: 'Leonardo da Vinci', desc: 'Uomo, italiano, europeo (1452–1519). Ingegnere e artista. Genio poliedrico, autore di invenzioni rivoluzionarie.' },
             { name: 'Enrico Fermi', desc: 'Uomo, italiano, europeo (1901–1954). Fisico. Realizzò il primo reattore nucleare.' },
             { name: 'Charles Darwin', desc: 'Uomo, inglese, europeo (1809–1882). Biologo. Ideò la teoria dell’evoluzione per selezione naturale.' },
-            { name: 'Nicola Copernico', desc: 'Uomo, polacco, europeo (1473–1543). Astronomo. Propose la teoria eliocentrica.' },
+            { name: 'Niccolò Copernico', desc: 'Uomo, polacco, europeo (1473–1543). Astronomo. Propose la teoria eliocentrica.' },
             { name: 'Thomas Edison', desc: 'Uomo, americano, americano (1847–1931). Ingegnere. Inventò lampadina e fonografo.' },
             { name: 'Stephen Hawking', desc: 'Uomo, inglese, europeo (1942–2018). Fisico. Studiò i buchi neri e la cosmologia.' },
             { name: 'Steve Jobs', desc: 'Uomo, americano, americano (1955–2011). Informatico. Guidò la rivoluzione del personal computer.' },
@@ -670,7 +647,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { name: 'Ernest Rutherford', desc: 'Uomo, neozelandese, oceanico (1871–1937). Fisico. Scoprì la struttura nucleare dell’atomo.' },
             { name: 'Linus Pauling', desc: 'Uomo, americano, americano (1901–1994). Chimico. Studiò i legami chimici (vinse 2 Nobel).' },
             { name: 'Alessandro Volta', desc: 'Uomo, italiano, europeo (1745–1827). Fisico. Inventò la pila elettrica.' },
-            { name: 'Dmitrij Mendeleev', desc: 'Uomo, russo, europeo (1834–1907). Chimico. Creò la tavola periodica.' },
+            { name: 'Dmitri Mendeleev', desc: 'Uomo, russo, europeo (1834–1907). Chimico. Creò la tavola periodica.' },
             { name: 'Guglielmo Marconi', desc: 'Uomo, italiano, europeo (1874–1937). Ingegnere. Inventò la radio.' },
             { name: 'Alexander Fleming', desc: 'Uomo, scozzese, europeo (1881–1955). Medico. Scoprì la penicillina.' },
             { name: 'Bill Gates', desc: 'Uomo, americano, americano (1955–vivente). Informatico. Fondatore di Microsoft.' }
@@ -703,19 +680,572 @@ document.addEventListener('DOMContentLoaded', () => {
             { name: 'Jane Goodall', desc: 'Donna, inglese, europea (1934–vivente). Biologa. Studi sui comportamenti degli scimpanzé.' }
         ]
     };
+
+    const guessModal = document.getElementById('guess-modal');
+    const closeGuess = document.getElementById('close-guess');
+    const gameQuestionEl = document.getElementById('game-question');
+    const gameTauntEl = document.getElementById('game-taunt');
+    const gameHintEl = document.getElementById('game-hint');
+    const gameStepEl = document.getElementById('game-step');
+    const gamePathEl = document.getElementById('game-path');
+    const confidenceLabelEl = document.getElementById('confidence-label');
+    const confidenceChipEl = document.getElementById('confidence-chip');
+    const confidenceBarEl = document.getElementById('confidence-bar');
+    const answerYes = document.getElementById('answer-yes');
+    const answerNo = document.getElementById('answer-no');
+    const gameBack = document.getElementById('game-back');
+    const gameRestart = document.getElementById('game-restart');
+    const gameAnswers = document.getElementById('game-answers');
+    const gameResult = document.getElementById('game-result');
+    const resultName = document.getElementById('result-name');
+    const resultDesc = document.getElementById('result-desc');
+    const resultImg = document.getElementById('result-image');
+    const resultFallback = document.getElementById('result-fallback');
+    const gameContentEl = guessModal ? guessModal.querySelector('.game-content') : null;
+    const moodChipEl = document.getElementById('mood-chip');
+    const moodIconEl = document.getElementById('mood-icon');
+
+    const wikiThumbCache = new Map();
+    const wikiTitleOverrides = {
+        'Niccolò Copernico': 'Nicolaus Copernicus'
+    };
+
+    const initialForName = (name) => {
+        const parts = (name || '').trim().split(/\s+/).filter(Boolean);
+        const initials = parts.slice(0, 2).map(p => p[0]?.toUpperCase()).join('');
+        return initials || 'TO';
+    };
+
+    const wikiTitleForName = (name) => wikiTitleOverrides[name] || name;
+
+    const getWikiThumbnail = async (name) => {
+        const title = wikiTitleForName(name);
+        if (wikiThumbCache.has(title)) return wikiThumbCache.get(title);
+        try {
+            const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`;
+            const res = await fetch(url, { method: 'GET' });
+            if (!res.ok) {
+                wikiThumbCache.set(title, null);
+                return null;
+            }
+            const data = await res.json();
+            const src = data?.thumbnail?.source || null;
+            wikiThumbCache.set(title, src);
+            return src;
+        } catch {
+            wikiThumbCache.set(title, null);
+            return null;
+        }
+    };
+
+    let thumbObserver = null;
+    const observeThumb = (img) => {
+        if (!img) return;
+        if (!thumbObserver) {
+            thumbObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    const el = entry.target;
+                    thumbObserver.unobserve(el);
+                    const name = el.dataset.name;
+                    if (!name) return;
+                    getWikiThumbnail(name).then(src => {
+                        if (!src) return;
+                        el.src = src;
+                        el.classList.add('is-loaded');
+                        const wrap = el.parentElement;
+                        const fallback = wrap ? wrap.querySelector('.thumb-fallback, .gallery-fallback') : null;
+                        if (fallback) fallback.style.display = 'none';
+                    });
+                });
+            }, { rootMargin: '200px 0px' });
+        }
+        thumbObserver.observe(img);
+    };
+
+    const findCharacter = (name) => {
+        const all = [...(CHARACTERS.uomini || []), ...(CHARACTERS.donne || [])];
+        return all.find(c => c.name === name) || { name, desc: '' };
+    };
+
+    const personalScoreEl = document.getElementById('personal-score');
+    const gamesPlayedEl = document.getElementById('games-played');
+    const bestScoreEl = document.getElementById('best-score');
+    const SCORE_KEY = 'thinkofone_personal_score_v1';
+    const loadScore = () => {
+        try {
+            const raw = localStorage.getItem(SCORE_KEY);
+            const data = raw ? JSON.parse(raw) : null;
+            return {
+                total: Number(data?.total) || 0,
+                best: Number(data?.best) || 0,
+                games: Number(data?.games) || 0
+            };
+        } catch {
+            return { total: 0, best: 0, games: 0 };
+        }
+    };
+    const saveScore = (s) => {
+        try {
+            localStorage.setItem(SCORE_KEY, JSON.stringify(s));
+        } catch {}
+    };
+    let scoreState = loadScore();
+    const updateScoreUI = () => {
+        if (personalScoreEl) personalScoreEl.textContent = String(scoreState.total);
+        if (gamesPlayedEl) gamesPlayedEl.textContent = String(scoreState.games);
+        if (bestScoreEl) bestScoreEl.textContent = String(scoreState.best);
+    };
+    updateScoreUI();
+
+    const GAME = {
+        start: { q: 'Il personaggio è un uomo?', yes: 'm_century', no: 'w_century' },
+
+        m_century: { q: 'È vissuto nel XX o nel XXI secolo?', yes: 'm_it', no: 'm_hist_it' },
+        m_it: { q: 'È noto soprattutto per l’informatica?', yes: 'm_cs_usa', no: 'm_noncs_it' },
+        m_cs_usa: { q: 'È americano?', yes: 'm_cs_focus', no: 'm_turing' },
+        m_cs_focus: { q: 'È noto soprattutto per software più che per design/hardware?', yes: 'm_cs_ms', no: 'm_cs_apple' },
+        m_cs_ms: { q: 'Il suo nome è legato a Microsoft/Windows?', yes: 'm_gates', no: 'm_gates' },
+        m_cs_apple: { q: 'Il suo nome è legato ad Apple (iPhone/Mac)?', yes: 'm_jobs', no: 'm_jobs' },
+        m_gates: { result: 'Bill Gates' },
+        m_jobs: { result: 'Steve Jobs' },
+        m_turing: { result: 'Alan Turing' },
+
+        m_noncs_it: { q: 'È italiano?', yes: 'm_it_focus', no: 'm_phys' },
+        m_it_focus: { q: 'È famoso per onde, telecomunicazioni o radio?', yes: 'm_it_radio', no: 'm_it_nuclear' },
+        m_it_radio: { q: 'Inventò la radio?', yes: 'm_marconi', no: 'm_marconi' },
+        m_it_nuclear: { q: 'Ha lavorato sul nucleare o sui reattori?', yes: 'm_fermi', no: 'm_fermi' },
+        m_marconi: { result: 'Guglielmo Marconi' },
+        m_fermi: { result: 'Enrico Fermi' },
+
+        m_phys: { q: 'Era un fisico?', yes: 'm_eu', no: 'm_eng' },
+        m_eu: { q: 'È europeo?', yes: 'm_relativity', no: 'm_rutherford' },
+        m_relativity: { q: 'È famoso per la Teoria della Relatività?', yes: 'm_einstein', no: 'm_bh' },
+        m_bh: { q: 'Studiò i buchi neri?', yes: 'm_hawking', no: 'm_quantum' },
+        m_hawking: { result: 'Stephen Hawking' },
+        m_quantum: { q: 'È considerato il fondatore della fisica quantistica?', yes: 'm_planck', no: 'm_einstein' },
+        m_planck: { result: 'Max Planck' },
+        m_einstein: { result: 'Albert Einstein' },
+        m_rutherford: { result: 'Ernest Rutherford' },
+
+        m_eng: { q: 'Era un ingegnere?', yes: 'm_ac', no: 'm_med' },
+        m_ac: { q: 'È noto per la corrente alternata?', yes: 'm_tesla', no: 'm_bulb' },
+        m_bulb: { q: 'Inventò la lampadina?', yes: 'm_edison', no: 'm_tesla' },
+        m_edison: { result: 'Thomas Edison' },
+        m_tesla: { result: 'Nikola Tesla' },
+        m_med: { q: 'Lavorava in medicina?', yes: 'm_fleming', no: 'm_rus' },
+        m_fleming: { result: 'Alexander Fleming' },
+        m_rus: { q: 'È russo?', yes: 'm_mendeleev', no: 'm_pauling' },
+        m_mendeleev: { result: 'Dmitri Mendeleev' },
+        m_pauling: { result: 'Linus Pauling' },
+
+        m_hist_it: { q: 'È italiano?', yes: 'm_hist_artist', no: 'm_hist_bio' },
+        m_hist_artist: { q: 'Era un artista?', yes: 'm_leonardo', no: 'm_method' },
+        m_leonardo: { result: 'Leonardo da Vinci' },
+        m_method: { q: 'È considerato il padre del metodo scientifico?', yes: 'm_galileo', no: 'm_volta' },
+        m_galileo: { result: 'Galileo Galilei' },
+        m_volta: { result: 'Alessandro Volta' },
+        m_hist_bio: { q: 'Era un biologo o un chimico?', yes: 'm_fr', no: 'm_hist_phys' },
+        m_fr: { q: 'È francese?', yes: 'm_vaccines', no: 'm_genetics' },
+        m_vaccines: { q: 'Sviluppò vaccini?', yes: 'm_pasteur', no: 'm_lavoisier' },
+        m_pasteur: { result: 'Louis Pasteur' },
+        m_lavoisier: { result: 'Antoine Lavoisier' },
+        m_genetics: { q: 'Si occupò di genetica?', yes: 'm_mendel', no: 'm_darwin' },
+        m_mendel: { result: 'Gregor Mendel' },
+        m_darwin: { result: 'Charles Darwin' },
+        m_hist_phys: { q: 'Era un fisico?', yes: 'm_gravity', no: 'm_heliocentric' },
+        m_gravity: { q: 'Scoprì la gravitazione?', yes: 'm_newton', no: 'm_maxwell' },
+        m_newton: { result: 'Isaac Newton' },
+        m_maxwell: { result: 'James Clerk Maxwell' },
+        m_heliocentric: { q: 'Propose il modello eliocentrico?', yes: 'm_copernicus', no: 'm_kepler' },
+        m_copernicus: { result: 'Niccolò Copernico' },
+        m_kepler: { result: 'Johannes Kepler' },
+
+        w_century: { q: 'È vissuta nel XX o nel XXI secolo?', yes: 'w_alive', no: 'w_old_math' },
+        w_alive: { q: 'È ancora in vita?', yes: 'w_alive_it', no: 'w_dead_it' },
+        w_alive_it: { q: 'È italiana?', yes: 'w_astro', no: 'w_bio' },
+        w_astro: { q: 'È un’astronauta?', yes: 'w_cristoforetti', no: 'w_stem' },
+        w_stem: { q: 'Studia le cellule staminali?', yes: 'w_cattaneo', no: 'w_cristoforetti' },
+        w_cattaneo: { result: 'Elena Cattaneo' },
+        w_cristoforetti: { result: 'Samantha Cristoforetti' },
+        w_bio: { q: 'È specializzata in biologia?', yes: 'w_chimps', no: 'w_nobel15' },
+        w_chimps: { q: 'Lavora con gli scimpanzé?', yes: 'w_goodall', no: 'w_doudna' },
+        w_goodall: { result: 'Jane Goodall' },
+        w_doudna: { result: 'Jennifer Doudna' },
+        w_nobel15: { q: 'Ha vinto un Nobel nel 2015?', yes: 'w_youyou', no: 'w_burnell' },
+        w_youyou: { result: 'Tu Youyou' },
+        w_burnell: { result: 'Jocelyn Bell Burnell' },
+
+        w_dead_it: { q: 'È italiana?', yes: 'w_dead_astro', no: 'w_comp' },
+        w_dead_astro: { q: 'È un’astronoma?', yes: 'w_hack', no: 'w_ngf' },
+        w_ngf: { q: 'Scoprì il fattore NGF?', yes: 'w_montalcini', no: 'w_hack' },
+        w_montalcini: { result: 'Rita Levi-Montalcini' },
+        w_hack: { result: 'Margherita Hack' },
+        w_comp: { q: 'Lavorava con computer o con il Wi‑Fi?', yes: 'w_movie', no: 'w_space' },
+        w_movie: { q: 'È considerata una star del cinema?', yes: 'w_lamarr', no: 'w_enigma' },
+        w_lamarr: { result: 'Hedy Lamarr' },
+        w_enigma: { q: 'Si occupò di decifrare il codice Enigma?', yes: 'w_clarke', no: 'w_lang' },
+        w_clarke: { result: 'Joan Clarke' },
+        w_lang: { q: 'Ha contribuito a linguaggi di programmazione o compilatori?', yes: 'w_hopper', no: 'w_hopper' },
+        w_hopper: { result: 'Grace Hopper' },
+        w_space: { q: 'Si occupava di spazio, fisica o materia oscura?', yes: 'w_nasa', no: 'w_earth' },
+        w_nasa: { q: 'Ha lavorato per la NASA?', yes: 'w_hidden', no: 'w_dark' },
+        w_hidden: { q: 'È stata una delle “figure nascoste” della NASA?', yes: 'w_johnson', no: 'w_dark' },
+        w_johnson: { result: 'Katherine Johnson' },
+        w_dark: { q: 'Ha fornito prove sulla materia oscura?', yes: 'w_rubin', no: 'w_fission' },
+        w_rubin: { result: 'Vera Rubin' },
+        w_fission: { q: 'Ha lavorato sulla fissione nucleare?', yes: 'w_meitner', no: 'w_wu' },
+        w_meitner: { result: 'Lise Meitner' },
+        w_wu: { result: 'Chien-Shiung Wu' },
+        w_earth: { q: 'Si occupava della Terra o dell’ambiente?', yes: 'w_earth_core', no: 'w_biochem' },
+        w_earth_core: { q: 'Scoprì il nucleo interno della Terra?', yes: 'w_lehmann', no: 'w_env' },
+        w_env: { q: 'Fondò l’ambientalismo moderno?', yes: 'w_carson', no: 'w_carson' },
+        w_carson: { result: 'Rachel Carson' },
+        w_lehmann: { result: 'Inge Lehmann' },
+        w_biochem: { q: 'Lavorava nel campo biologico o chimico?', yes: 'w_dna', no: 'w_noether' },
+        w_dna: { q: 'Ha contribuito alla scoperta della struttura del DNA?', yes: 'w_franklin', no: 'w_radio' },
+        w_franklin: { result: 'Rosalind Franklin' },
+        w_radio: { q: 'Si è occupata di radioattività?', yes: 'w_curie', no: 'w_carbs' },
+        w_curie: { result: 'Marie Curie' },
+        w_carbs: { q: 'Si è concentrata sul metabolismo dei carboidrati?', yes: 'w_cori', no: 'w_genes' },
+        w_cori: { result: 'Gerty Cori' },
+        w_genes: { q: 'Ha scoperto i “geni saltatori” (trasposoni)?', yes: 'w_mcclintock', no: 'w_noether' },
+        w_mcclintock: { result: 'Barbara McClintock' },
+        w_noether: { result: 'Emmy Noether' },
+
+        w_old_math: { q: 'Era una matematica?', yes: 'w_prog_pioneer', no: 'w_paleo' },
+        w_prog_pioneer: { q: 'È considerata la prima programmatrice della storia?', yes: 'w_lovelace', no: 'w_lovelace' },
+        w_lovelace: { result: 'Ada Lovelace' },
+        w_paleo: { q: 'Era una paleontologa?', yes: 'w_anning', no: 'w_germain' },
+        w_anning: { result: 'Mary Anning' },
+        w_germain: { result: 'Sophie Germain' }
+    };
+
+    let gameNodeId = 'start';
+    let gameHistory = [];
+    let scoreAwardedThisRun = false;
+    let gameStartTs = 0;
+    let lastAnswer = null;
+    let answerStreak = 0;
+
+    const MOODS = {
+        idle: { icon: 'fa-face-meh', color: 'rgba(255,255,255,0.92)' },
+        thinking: { icon: 'fa-brain', color: 'rgba(96,165,250,0.95)' },
+        yes: { icon: 'fa-face-smile', color: 'rgba(34,197,94,0.95)' },
+        no: { icon: 'fa-face-frown', color: 'rgba(239,68,68,0.95)' },
+        close: { icon: 'fa-face-grin-wink', color: 'rgba(236,72,153,0.95)' },
+        win: { icon: 'fa-trophy', color: 'rgba(34,197,94,0.95)' }
+    };
+
+    const setMood = (mood) => {
+        const m = MOODS[mood] || MOODS.idle;
+        if (moodIconEl) moodIconEl.className = `fa-solid ${m.icon}`;
+        if (moodChipEl) {
+            moodChipEl.style.color = m.color;
+            moodChipEl.classList.remove('pop');
+            void moodChipEl.offsetWidth;
+            moodChipEl.classList.add('pop');
+        }
+    };
+
+    const TAUNTS = {
+        start: [
+            'Ok, fammi vedere se riesci a reggere 10 domande senza confonderti.',
+            'Respira. E rispondi con sincerità… o ci metto 2 secondi a smascherarti.',
+            'Facile. Se non mi menti, indovino al volo.',
+            'Non barare. Io ci metto l’AI, tu mettici l’onestà.'
+        ],
+        thinking: [
+            'Sto incrociando i dati… non muoverti.',
+            'Hmm… interessante. Dimmi la verità adesso.',
+            'Ok, ok… sto già restringendo il campo.',
+            'Attenzione: modalità “sgama-bugie” attiva.'
+        ],
+        yes: [
+            'Sì, certo… vediamo se mantieni la linea.',
+            'Ok. Ti sei appena incastrato da solo, lo sai?',
+            'Perfetto. Il cerchio si stringe.',
+            'Interessante. Prosegui, coraggioso.'
+        ],
+        no: [
+            'No? Sicuro sicuro?',
+            'Ok. Una porta si chiude, un sospetto si apre.',
+            'Perfetto. Stai rendendo le cose troppo facili.',
+            'Va bene. Ma non cambiare idea tra due secondi.'
+        ],
+        streakYes: [
+            'Stai spammando “Sì”. Non è un quiz a caso.',
+            'Tre “Sì” di fila? O sei sicuro… o stai improvvisando.',
+            'Ok, campione del “Sì”. Vediamo dove ti porta.'
+        ],
+        streakNo: [
+            'Tre “No” di fila… stai facendo il misterioso.',
+            'Ok, campione del “No”. Adesso vediamo se regge.',
+            'Così tanti “No”? Mi stai testando?'
+        ],
+        back: [
+            'Ahhh, ripensamento. Ok, ti concedo il rewind.',
+            'Indietro? Va bene. Ma stavolta niente esitazioni.',
+            'Ci sta. Però adesso rispondi serio.'
+        ],
+        restart: [
+            'Reset totale. Proviamo a non fare confusione, ok?',
+            'Ricomincia pure. Io ho pazienza… quasi.',
+            'Nuova partita. Questa volta ti indovino prima.'
+        ],
+        result: [
+            'Ok, ho capito: sei finito in trappola.',
+            'Ci siamo. Dimmi che non stai per negare.',
+            'Fine del mistero. Preparati.',
+            'Mi basta questo. Ho già in mente il nome.'
+        ]
+    };
+
+    const setResultVisible = (visible) => {
+        if (gameAnswers) gameAnswers.style.display = visible ? 'none' : 'grid';
+        if (gameResult) gameResult.style.display = visible ? 'block' : 'none';
+    };
+
+    const replayAnim = (el, cls) => {
+        if (!el) return;
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+    };
+
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    const setTaunt = (text) => {
+        if (!gameTauntEl) return;
+        gameTauntEl.textContent = text;
+        replayAnim(gameTauntEl, 'anim-in');
+    };
+
+    const confidenceChipFor = (pct, isResult, isThinking) => {
+        if (isThinking) return 'SCAN';
+        if (isResult) return 'MATCH';
+        if (pct >= 78) return 'LOCK';
+        if (pct >= 50) return 'FOCUS';
+        return 'SYNC';
+    };
+
+    const updateConfidence = (isResult, isThinking) => {
+        let pct = Math.min(96, 22 + gameHistory.length * 6);
+        if (answerStreak >= 3) pct = Math.min(96, pct + 6);
+        if (isResult) pct = 99;
+        if (confidenceBarEl) confidenceBarEl.style.width = `${pct}%`;
+        if (confidenceLabelEl) confidenceLabelEl.textContent = `Affidabilità ${pct}%`;
+        if (confidenceChipEl) confidenceChipEl.textContent = confidenceChipFor(pct, isResult, isThinking);
+        if (isResult) setMood('win');
+        else if (isThinking) setMood('thinking');
+        else if (pct >= 78) setMood('close');
+        else if (lastAnswer === true) setMood('yes');
+        else if (lastAnswer === false) setMood('no');
+        else setMood('idle');
+    };
+
+    const setThinking = (isThinking) => {
+        if (!gameContentEl) return;
+        gameContentEl.classList.toggle('is-thinking', isThinking);
+        updateConfidence(false, isThinking);
+    };
+
+    const updateResultCard = async (name) => {
+        const c = findCharacter(name);
+        if (resultName) {
+            resultName.textContent = c.name || name;
+            resultName.dataset.name = c.name || name;
+        }
+        if (resultDesc) resultDesc.textContent = c.desc || '';
+
+        if (resultFallback) resultFallback.textContent = initialForName(c.name || name);
+        if (resultImg) {
+            resultImg.style.display = 'none';
+            resultImg.removeAttribute('src');
+            const thumb = await getWikiThumbnail(c.name || name);
+            if (thumb) {
+                resultImg.src = thumb;
+                resultImg.style.display = 'block';
+            }
+        }
+    };
+
+    const renderGame = async () => {
+        const node = GAME[gameNodeId];
+        const path = gameHistory.map(h => (h.answer ? 'Sì' : 'No'));
+        if (gameStepEl) gameStepEl.textContent = `Domanda ${Math.max(1, gameHistory.length + 1)}`;
+        if (gamePathEl) gamePathEl.textContent = path.length ? path.join(' → ') : 'Inizio';
+        updateConfidence(false, false);
+
+        if (!node) {
+            if (gameQuestionEl) gameQuestionEl.textContent = 'Domanda non trovata.';
+            replayAnim(gameQuestionEl, 'anim-in');
+            setResultVisible(true);
+            if (resultName) resultName.textContent = 'Errore';
+            if (resultDesc) resultDesc.textContent = 'Struttura del gioco incompleta.';
+            if (resultFallback) resultFallback.textContent = '??';
+            if (resultImg) resultImg.style.display = 'none';
+            const card = gameResult ? gameResult.querySelector('.result-card') : null;
+            replayAnim(card, 'anim-in');
+            setTaunt('Ok… qui manca un pezzo. Ma non molliamo.');
+            setMood('thinking');
+            return;
+        }
+
+        if (node.result) {
+            if (gameQuestionEl) gameQuestionEl.textContent = 'Ho indovinato?';
+            replayAnim(gameQuestionEl, 'anim-in');
+            setResultVisible(true);
+            const seconds = gameStartTs ? Math.max(1, Math.round((Date.now() - gameStartTs) / 1000)) : null;
+            const t = pick(TAUNTS.result);
+            setTaunt(seconds ? `${t} (${seconds}s)` : t);
+            await updateResultCard(node.result);
+            const card = gameResult ? gameResult.querySelector('.result-card') : null;
+            replayAnim(card, 'anim-in');
+            updateConfidence(true, false);
+
+            if (!scoreAwardedThisRun) {
+                const points = Math.max(20, 120 - gameHistory.length * 8);
+                scoreState.total += points;
+                scoreState.games += 1;
+                if (points > scoreState.best) scoreState.best = points;
+                saveScore(scoreState);
+                updateScoreUI();
+                scoreAwardedThisRun = true;
+            }
+        } else {
+            if (gameQuestionEl) gameQuestionEl.textContent = node.q;
+            replayAnim(gameQuestionEl, 'anim-in');
+            setResultVisible(false);
+            replayAnim(gameAnswers, 'anim-in');
+            if (gameHistory.length === 0) {
+                setTaunt(pick(TAUNTS.start));
+            } else if (answerStreak >= 3) {
+                setTaunt(lastAnswer ? pick(TAUNTS.streakYes) : pick(TAUNTS.streakNo));
+            } else {
+                setTaunt(lastAnswer ? pick(TAUNTS.yes) : pick(TAUNTS.no));
+            }
+        }
+    };
+
+    function openGuessModal() {
+        if (!guessModal) return;
+        guessModal.style.display = 'flex';
+        gameNodeId = 'start';
+        gameHistory = [];
+        scoreAwardedThisRun = false;
+        gameStartTs = Date.now();
+        lastAnswer = null;
+        answerStreak = 0;
+        updateConfidence(false, false);
+        if (gameHintEl) gameHintEl.style.display = 'block';
+        setMood('idle');
+        renderGame();
+    }
+
+    const closeGuessModal = () => {
+        if (!guessModal) return;
+        guessModal.style.display = 'none';
+    };
+
+    if (closeGuess) closeGuess.addEventListener('click', closeGuessModal);
+    window.addEventListener('click', (e) => {
+        if (e.target === guessModal) closeGuessModal();
+    });
+    window.addEventListener('keydown', (e) => {
+        if (!guessModal || guessModal.style.display !== 'flex') return;
+        if (e.key === 'Escape') closeGuessModal();
+    });
+
+    const answer = (isYes) => {
+        const node = GAME[gameNodeId];
+        if (!node || node.result) return;
+        const btn = isYes ? answerYes : answerNo;
+        if (btn) {
+            btn.classList.remove('hit');
+            void btn.offsetWidth;
+            btn.classList.add('hit');
+        }
+        if (lastAnswer === isYes) answerStreak += 1;
+        else answerStreak = 1;
+        lastAnswer = isYes;
+        if (answerStreak >= 3) setMood('close');
+        else setMood(isYes ? 'yes' : 'no');
+        setTaunt(pick(TAUNTS.thinking));
+        setTimeout(() => setThinking(true), 140);
+        gameHistory.push({ nodeId: gameNodeId, answer: isYes });
+        gameNodeId = isYes ? node.yes : node.no;
+        setTimeout(() => {
+            setThinking(false);
+            renderGame();
+        }, 320);
+    };
+
+    if (answerYes) answerYes.addEventListener('click', () => answer(true));
+    if (answerNo) answerNo.addEventListener('click', () => answer(false));
+    if (gameBack) {
+        gameBack.addEventListener('click', () => {
+            const last = gameHistory.pop();
+            if (!last) {
+                gameNodeId = 'start';
+            } else {
+                gameNodeId = last.nodeId;
+            }
+            lastAnswer = last ? last.answer : null;
+            answerStreak = 0;
+            setTaunt(pick(TAUNTS.back));
+            setMood('idle');
+            renderGame();
+        });
+    }
+    if (gameRestart) {
+        gameRestart.addEventListener('click', () => {
+            gameNodeId = 'start';
+            gameHistory = [];
+            scoreAwardedThisRun = false;
+            gameStartTs = Date.now();
+            lastAnswer = null;
+            answerStreak = 0;
+            setTaunt(pick(TAUNTS.restart));
+            setMood('idle');
+            renderGame();
+        });
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (!guessModal || guessModal.style.display !== 'flex') return;
+        if (e.key === 'y' || e.key === 'Y') {
+            e.preventDefault();
+            answer(true);
+        }
+        if (e.key === 'n' || e.key === 'N') {
+            e.preventDefault();
+            answer(false);
+        }
+        if (e.key === 'Backspace') {
+            e.preventDefault();
+            if (gameBack) gameBack.click();
+        }
+        if (e.key === 'r' || e.key === 'R') {
+            e.preventDefault();
+            if (gameRestart) gameRestart.click();
+        }
+    });
     function renderCharacters(gender, query = '') {
         if (!listEl) return;
         listEl.innerHTML = '';
         const group = CHARACTERS[gender] || [];
         const q = (query || '').toLowerCase();
         group.forEach(c => {
-            if (q && !c.name.toLowerCase().includes(q)) return;
+            const hay = `${c.name} ${c.desc || ''}`.toLowerCase();
+            if (q && !hay.includes(q)) return;
             const item = document.createElement('div');
             item.className = `char-item ${gender === 'uomini' ? 'male' : 'female'}`;
             const genderClass = gender === 'uomini' ? 'male' : 'female';
             item.innerHTML = `
-                <div class="char-icon ${genderClass}">
-                    <i class="fa-solid ${gender === 'uomini' ? 'fa-person' : 'fa-person-dress'}"></i>
+                <div class="char-thumb">
+                    <div class="thumb-fallback">${initialForName(c.name)}</div>
+                    <img class="thumb-img" data-name="${c.name}" alt="${c.name}">
                 </div>
                 <div class="char-info">
                     <div class="char-title">${c.name}</div>
@@ -726,6 +1256,7 @@ document.addEventListener('DOMContentLoaded', () => {
             item.dataset.desc = c.desc;
             listEl.appendChild(item);
         });
+        listEl.querySelectorAll('img.thumb-img').forEach(observeThumb);
     }
     function setActiveSeg(target) {
         segBtns.forEach(b => b.classList.remove('active'));
@@ -739,13 +1270,46 @@ document.addEventListener('DOMContentLoaded', () => {
             renderCharacters(g, searchInput ? searchInput.value : '');
         });
     });
+
+    function openCharacterModalByName(name, genderLabel) {
+        if (!characterModal || !charNameEl || !charDescEl) return;
+        const c = findCharacter(name);
+        charNameEl.textContent = c.name || name;
+        charDescEl.textContent = c.desc || '';
+        if (charSubEl) charSubEl.textContent = genderLabel || '';
+        if (charFallbackEl) {
+            charFallbackEl.style.display = 'grid';
+            charFallbackEl.textContent = initialForName(c.name || name);
+        }
+        if (charImgEl) {
+            charImgEl.style.display = 'none';
+            charImgEl.removeAttribute('src');
+            getWikiThumbnail(c.name || name).then(src => {
+                if (!charImgEl) return;
+                if (!src) return;
+                charImgEl.src = src;
+                charImgEl.style.display = 'block';
+                if (charFallbackEl) charFallbackEl.style.display = 'none';
+            });
+        }
+        characterModal.style.display = 'flex';
+    }
+
+    if (resultName) {
+        resultName.addEventListener('click', () => {
+            const name = resultName.dataset.name || resultName.textContent || '';
+            if (!name) return;
+            openCharacterModalByName(name, '');
+        });
+    }
+
     if (listEl) {
         listEl.addEventListener('click', (e) => {
             const item = e.target.closest('.char-item');
-            if (!item || !characterModal || !charNameEl || !charDescEl) return;
-            charNameEl.textContent = item.dataset.name || '';
-            charDescEl.textContent = item.dataset.desc || '';
-            characterModal.style.display = 'flex';
+            if (!item) return;
+            const name = item.dataset.name || '';
+            const gender = item.classList.contains('female') ? 'Donna' : 'Uomo';
+            openCharacterModalByName(name, gender);
         });
     }
     if (searchInput) {
@@ -790,34 +1354,49 @@ document.addEventListener('DOMContentLoaded', () => {
     const lbImage = document.getElementById('lightbox-image');
     const lbPrev = document.getElementById('lb-prev');
     const lbNext = document.getElementById('lb-next');
-    const GALLERY = Array(8).fill('img2.png');
+    const lbCaption = document.getElementById('lb-caption');
+    const GALLERY = [...(CHARACTERS.uomini || []), ...(CHARACTERS.donne || [])].map(c => c.name);
     let galleryIndex = 0;
     function renderGallery() {
         if (!galleryList) return;
         galleryList.innerHTML = '';
-        GALLERY.forEach((src, idx) => {
+        GALLERY.forEach((name, idx) => {
             const item = document.createElement('div');
             item.className = 'gallery-item';
             const img = document.createElement('img');
-            img.src = src;
-            img.alt = 'Galleria';
+            img.alt = name;
+            img.className = 'gallery-img';
+            img.dataset.name = name;
+            const fallback = document.createElement('div');
+            fallback.className = 'gallery-fallback';
+            fallback.textContent = initialForName(name);
+            const label = document.createElement('div');
+            label.className = 'gallery-label';
+            label.textContent = name;
             item.appendChild(img);
+            item.appendChild(fallback);
+            item.appendChild(label);
             item.dataset.index = idx.toString();
             item.addEventListener('click', () => {
                 galleryIndex = idx;
                 showGalleryImage(galleryIndex);
             });
             galleryList.appendChild(item);
+            observeThumb(img);
         });
     }
-    function showGalleryImage(i) {
+    async function showGalleryImage(i) {
         if (!lbOverlay || !lbImage) return;
         const len = GALLERY.length;
         if (len === 0) return;
         if (i < 0) i = len - 1;
         if (i >= len) i = 0;
         galleryIndex = i;
-        lbImage.src = GALLERY[galleryIndex];
+        const name = GALLERY[galleryIndex];
+        const src = await getWikiThumbnail(name);
+        lbImage.src = src || '';
+        lbImage.alt = name;
+        if (lbCaption) lbCaption.textContent = name;
         lbOverlay.style.display = 'flex';
     }
     if (galleryBtn) {
@@ -825,7 +1404,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!galleryModal) return;
             galleryModal.style.display = 'flex';
             renderGallery();
-            showGalleryImage(0);
         });
     }
     if (lbPrev) lbPrev.addEventListener('click', () => showGalleryImage(galleryIndex - 1));
@@ -844,11 +1422,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (closeGallery) {
         closeGallery.addEventListener('click', () => {
             galleryModal.style.display = 'none';
+            if (lbOverlay) lbOverlay.style.display = 'none';
         });
     }
     window.addEventListener('click', (e) => {
         if (e.target === galleryModal) {
             galleryModal.style.display = 'none';
+            if (lbOverlay) lbOverlay.style.display = 'none';
         }
     });
 });
